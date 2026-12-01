@@ -18,12 +18,20 @@ fn main() {
     sorted_counts.sort_by_key(|(_, count)| *count);
 
     let part1_answer = sorted_counts
-        .into_iter()
+        .iter()
         .rev()
         .take(3)
-        .map(|(id, _)| id)
+        .map(|(id, _)| *id)
+        .reduce(|acc, e| acc * e)
+        .unwrap();
+
+    let part2_answer = sorted_counts
+        .iter()
+        .take(3)
+        .map(|(id, _)| *id)
         .reduce(|acc, e| acc * e)
         .unwrap();
 
     println!("{part1_answer}");
+    println!("{part2_answer}");
 }
