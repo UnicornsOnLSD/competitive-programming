@@ -48,11 +48,14 @@ std::unordered_set<Coordinate>
 wire_path(std::vector<Vector> &wire) {
     int x = 0;
     int y = 0;
+    int distance = 0;
 
     std::unordered_set<Coordinate> out;
 
     for (auto vector : wire) {
         for (int i = 0; i < vector.magnitude; i++) {
+            distance++;
+
             switch (vector.direction) {
             case UP:
                 y -= 1;
@@ -68,7 +71,7 @@ wire_path(std::vector<Vector> &wire) {
                 break;
             }
 
-            out.insert({x, y});
+            out.insert({x, y, distance});
         }
     }
 

@@ -17,7 +17,11 @@ fn main() {
     io::stdin().read_to_string(&mut input).unwrap();
 
     let part1_answer = input.chars().fold(0, |acc, instr| {
-        let offset = acc % 6;
+        // Nearest "block" of roygbv
+        let start_pattern = acc / 6;
+
+        // How far away are we from that start pattern?
+        let distance_from_start = acc % 6;
 
         let step = match instr {
             'r' => 0,
@@ -29,7 +33,9 @@ fn main() {
             _ => 0,
         };
 
-        acc + step - start_point
+        let ans = start_pattern + step + distance_from_start;
+        println!("{ans}");
+        ans
     });
 
     println!("{part1_answer}");
