@@ -1,7 +1,5 @@
 use std::{collections::HashSet, io};
 
-use itertools::Itertools;
-
 fn main() {
     let input = io::stdin()
         .lines()
@@ -20,37 +18,26 @@ fn main() {
         })
         .collect::<HashSet<_>>();
 
-    let part1_answer = trees
+    let part1_answer: usize = trees
         .iter()
-        .flat_map(|top_left| {
-            let (top_left_y, top_left_x) = top_left;
-
-            let bottom_lefts = trees.iter().filter(move |(candidate_y, candidate_x)| {
-                candidate_y > top_left_y && candidate_x == top_left_x
+        .map(|(top_left_y, top_left_x)| {
+            let bottom_lefts = trees.iter().filter(|(candidate_y, candidate_x)| {
+                *candidate_y > *top_left_y && *candidate_x == *top_left_x
             });
 
-            let top_rights = trees.iter().filter(move |(candidate_y, candidate_x)| {
-                candidate_y == top_left_y && candidate_x > top_left_x
+            let top_rights = bottom_lefts.filter_map(|(bottom_left_y, _)| {
+                let len = *bottom_left_y - *top_left_y;
+                trees.get(&(*top_left_y, *top_left_x + len))
             });
 
-            bottom_lefts
-                .cartesian_product(top_rights)
-                .filter_map(|(bottom_left, top_right)| {
-                    let (bottom_left_y, _) = bottom_left;
-                    let (_, top_right_x) = top_right;
+            let bottom_rights = top_rights.filter_map(|(top_right_y, top_right_x)| {
+                let len = *top_right_x - *top_left_x;
+                trees.get(&(*top_right_y + len, *top_right_x))
+            });
 
-                    let bottom_right = (*bottom_left_y, *top_right_x);
-
-                    if trees.contains(&bottom_right) {
-                        Some((*top_left, *top_right, *bottom_left, bottom_right))
-                    } else {
-                        None
-                    }
-                })
+            bottom_rights.count()
         })
-        .unique()
-        .for_each(|rect| println!("{rect:?}"));
-    // .count();
+        .sum();
 
-    // println!("{part1_answer}");
+    println!("{part1_answer}");
 }
