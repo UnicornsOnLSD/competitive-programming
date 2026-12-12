@@ -1,4 +1,4 @@
-use std::{fmt::Debug, io};
+use std::{collections::{HashSet}, fmt::Debug, io};
 
 use itertools::Itertools;
 use lazy_regex::regex_switch;
@@ -37,13 +37,29 @@ fn parse_button(button: &str) -> Option<Button> {
 }
 
 fn press(value: u64, button: &Button) -> u64 {
-    match button {
-        Button::Append(operand) => value * 10_u64.pow(operand.ilog10() + 1) + operand,
+    let new_ans = match button {
+        Button::Append(operand) => value * 10_u64.pow(operand.checked_ilog10().unwrap_or(0) + 1) + operand,
         Button::Multiply(operand) => value * operand,
         Button::Divide(operand) => value / operand,
         Button::Replace { from, to } => value.to_string().replace(from, to).parse().unwrap(),
         Button::Octal => format!("{value:o}").parse().unwrap(),
         Button::Backspace => value / 10,
+    };
+
+    if new_ans.checked_ilog10().unwrap_or(0) + 1 > 4 {
+        value
+    } else {
+        new_ans
+    }
+}
+
+fn traverse(seen: &mut HashSet<u64>, value: u64, buttons: &[Button]) {
+    for button in buttons {
+        let new_value = press(value, button);
+
+        if seen.insert(new_value) {
+            traverse(seen, new_value, buttons);
+        }
     }
 }
 
@@ -75,4 +91,11 @@ fn main() {
         .sum::<u64>();
 
     println!("{part1_answer}");
+
+    let mut seen = HashSet::new();
+    traverse(&mut seen, 0, &buttons);
+
+    let part2_answer = seen.iter().sum::<u64>();
+
+    println!("{part2_answer}");
 }
