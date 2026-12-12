@@ -1,0 +1,8 @@
+[package]
+name = "day5"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+itertools = "0.15.0"
+lazy-regex = "3.6.2"
