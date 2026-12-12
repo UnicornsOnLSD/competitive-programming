@@ -1,38 +1,27 @@
 use std::io;
 
-fn validate(program: &[char], barcode: &[char]) -> bool {
-    if program.is_empty() {
-        return false;
-    }
-    let mut i = 0;
+fn shortest(barcode: &[char]) -> usize {
+    'outer: for program_size in 1..=barcode.len() {
+        let mut slots = vec!['?'; program_size];
 
-    while i < barcode.len() {
-        if program[i % program.len()] != barcode[i] && barcode[i] != '?' {
-            return false;
+        for (i, &c) in barcode.iter().enumerate() {
+            if c == '?' {
+                continue;
+            }
+
+            let j = i % program_size;
+
+            if slots[j] == '?' {
+                slots[j] = c;
+            } else if slots[j] != c {
+                continue 'outer;
+            }
         }
-        i += 1;
+
+        return program_size;
     }
 
-    true
-}
-
-fn shortest(program: &[char], barcode: &[char]) -> Option<usize> {
-    let colours = ['r', 'o', 'y', 'g', 'b', 'v'];
-
-    if validate(program, barcode) {
-        return Some(program.len());
-    } else if program.len() == barcode.len() {
-        return None;
-    }
-
-    if colours.contains(&barcode[program.len()]) {
-        return shortest(&[program, &[barcode[program.len()]]].concat(), barcode);
-    } else {
-        return colours
-            .iter()
-            .filter_map(|color| shortest(&[program, &[*color]].concat(), barcode))
-            .min();
-    }
+    unreachable!()
 }
 
 fn main() {
@@ -42,12 +31,11 @@ fn main() {
         .map(|line| line.chars().collect::<Vec<_>>())
         .collect::<Vec<_>>();
 
-    let part1_answer = input
-        .iter()
-        .map(|barcode| shortest(&[], barcode).unwrap())
-        .sum::<usize>();
+    let part1_answer = input.iter().map(|barcode| shortest(barcode)).sum::<usize>();
 
     println!("{part1_answer}");
 
-    let part2_answer = shortest(&[], &input.concat());
+    let part2_answer = shortest(&input.concat());
+
+    println!("{part2_answer}");
 }
