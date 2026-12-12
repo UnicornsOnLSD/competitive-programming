@@ -1,4 +1,4 @@
-use std::{collections::VecDeque, io};
+use std::io;
 
 fn validate(program: &[char], barcode: &[char]) -> bool {
     if program.is_empty() {
@@ -18,29 +18,7 @@ fn validate(program: &[char], barcode: &[char]) -> bool {
 
 fn shortest(program: &[char], barcode: &[char]) -> Option<usize> {
     let colours = ['r', 'o', 'y', 'g', 'b', 'v'];
-    //
-    //     let mut queue = VecDeque::from([
-    //         vec!['r'],
-    //         vec!['o'],
-    //         vec!['y'],
-    //         vec!['g'],
-    //         vec!['b'],
-    //         vec!['v'],
-    //     ]);
-    //
-    //     while let Some(program) = queue.pop_front() {
-    //         if validate(&program, barcode) {
-    //             return program.len();
-    //         }
-    //
-    //         for colour in colours {
-    //             let mut new_program = program.clone();
-    //             new_program.push(colour);
-    //             queue.push_back(new_program);
-    //         }
-    //     }
-    //
-    //     unreachable!();
+
     if validate(program, barcode) {
         return Some(program.len());
     } else if program.len() == barcode.len() {
@@ -70,4 +48,6 @@ fn main() {
         .sum::<usize>();
 
     println!("{part1_answer}");
+
+    let part2_answer = shortest(&[], &input.concat());
 }
